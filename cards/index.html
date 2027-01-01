@@ -74,7 +74,7 @@ input:focus-visible,.pick:focus-visible,.big:focus-visible{outline:4px solid #ff
   <section class="step" aria-labelledby="sp"><h2 id="sp"><span class="n">2</span>Pick a photo <span class="lbl" style="font-weight:600">(or skip it)</span></h2>
     <div class="grid ph" id="photos" role="group" aria-labelledby="sp"></div>
     <div class="row"><label class="big alt small" for="addPh" id="addLbl">＋ Add photos</label><input id="addPh" type="file" accept="image/*" multiple hidden><button type="button" class="big alt small" id="editPh">🗑 Remove photos</button></div>
-    <p class="lbl" style="margin:0">Photos stay on this iPad only. They never go on the website.</p>
+    <p class="lbl" style="margin:0">Photos stay on this device only. They never go on the website.</p>
   </section>
   <section class="step" aria-labelledby="s2"><h2 id="s2"><span class="n">3</span>Pick stickers</h2>
     <p class="lbl" style="margin:0">Pick a Little DJ sticker, an emoji, or both! Tap one again to take it off.</p>
@@ -82,8 +82,9 @@ input:focus-visible,.pick:focus-visible,.big:focus-visible{outline:4px solid #ff
     <div class="grid stk ldset" id="ldStickers" role="group" aria-label="Little DJ stickers"></div>
     <p class="lbl" style="margin:0">Or an emoji</p>
     <div class="grid stk" id="stickers" role="group" aria-labelledby="s2"></div></section>
-  <section class="step" aria-labelledby="s3"><h2 id="s3"><span class="n">4</span>Their name</h2>
-    <input type="text" id="to" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Friend's first name">
+  <section class="step" aria-labelledby="s3"><h2 id="s3"><span class="n">4</span>Their nickname</h2>
+    <p class="lbl" style="margin:0">Nicknames only, no real names. This goes on the card.</p>
+    <input type="text" id="to" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Friend's nickname">
     <label class="lbl" for="from">From (your ARMY name):</label>
     <input type="text" id="from" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Your nickname">
   </section>
@@ -106,6 +107,8 @@ input:focus-visible,.pick:focus-visible,.big:focus-visible{outline:4px solid #ff
 <script>
 (function(){
 const $=s=>document.querySelector(s);
+/* Simple counts for testers only: a card was made or a friend's card was opened. Never the names on it or the page address. */
+function tally(k,any){try{if(location.hostname!=='littledjarmy7.com'||(!any&&localStorage.getItem('little-dj-door')!=='0427be63660e19b4375daad8491e86d2a1e90877d22c354fa869a97b45299473'))return;const i=new Image();i.referrerPolicy='no-referrer';i.src='https://djspinthat.goatcounter.com/count?e=true&p='+encodeURIComponent('littledj/'+k)+'&t='+encodeURIComponent('Little DJ: '+k)+'&rnd='+Math.random().toString(36).slice(2)}catch(e){}}
 const M={
  rm:{n:'RM',kr:'알엠',c:'#c9ced8',l:['#f2f4f8','#9aa1ad'],ink:'#1b1f2a',e:'🐨'},
  jin:{n:'Jin',kr:'진',c:'#ff8fc8',l:['#ffc2e1','#ff6fb5'],ink:'#4a0d2c',e:'🐹'},
@@ -210,7 +213,7 @@ async function show(m,ld,em,to,from,received,img){current={m,ld,em,to,from};$('#
   if(!received){$('#qr').innerHTML='';if(window.qrcode){const q=qrcode(0,'M');q.addData(link(m,ld,em,to,from),'Byte');q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true});const sv=$('#qr svg');if(sv){sv.setAttribute('width','240');sv.setAttribute('height','240');sv.querySelectorAll('path,rect').forEach(e=>{if(e.getAttribute('fill')==='black')e.setAttribute('fill','#1a0b2e')})}}else $('#qr').textContent=link(m,ld,em,to,from)}
   setTimeout(()=>$('#flip').classList.add('turned'),1400);setTimeout(()=>$('#flip').classList.remove('turned'),3400);
   scrollTo({top:0,behavior:'smooth'})}
-$('#make').addEventListener('click',async()=>{const to=clean($('#to').value),from=clean($('#from').value);try{localStorage.setItem('la-from',from)}catch(e){}const p=photoId&&PH.find(x=>x.id===photoId);let img=null;if(p){img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=urls[p.id]||URL.createObjectURL(p.blob)})}show(pick,ldStk,emoji,to,from,false,img)});
+$('#make').addEventListener('click',async()=>{tally('card-made');const to=clean($('#to').value),from=clean($('#from').value);try{localStorage.setItem('la-from',from)}catch(e){}const p=photoId&&PH.find(x=>x.id===photoId);let img=null;if(p){img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=urls[p.id]||URL.createObjectURL(p.blob)})}show(pick,ldStk,emoji,to,from,false,img)});
 $('#flip').addEventListener('click',()=>$('#flip').classList.toggle('turned'));
 $('#flip').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#flip').classList.toggle('turned')}});
 $('#again').addEventListener('click',()=>{$('#resultWrap').hidden=true;$('#maker').hidden=false;$('#to').value='';$('#to').focus()});
@@ -218,7 +221,7 @@ $('#save').addEventListener('click',async()=>{const blob=await cardBlob();const 
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'My ARMY card 💜'});return}catch(e){if(e&&e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-army-card.png';document.body.appendChild(a);a.click();a.remove()});
 // opened from a QR: show the friend's card
-const P=new URLSearchParams(location.search);if(P.get('m')&&M[P.get('m')]){const s0=P.get('s'),e0=P.get('e');const ld=isLD(s0)?s0:null;let em=STICKERS.includes(e0)?e0:STICKERS.includes(s0)?s0:null;if(!ld&&!em)em=M[P.get('m')].e;show(P.get('m'),ld,em,clean(P.get('to')),clean(P.get('from')),true)}
+const P=new URLSearchParams(location.search);if(P.get('m')&&M[P.get('m')]){const s0=P.get('s'),e0=P.get('e');const ld=isLD(s0)?s0:null;let em=STICKERS.includes(e0)?e0:STICKERS.includes(s0)?s0:null;if(!ld&&!em)em=M[P.get('m')].e;tally('friend-card-opened',1);show(P.get('m'),ld,em,clean(P.get('to')),clean(P.get('from')),true)}
 })();
 </script>
 </body>
